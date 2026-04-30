@@ -1,0 +1,90 @@
+
+   <!DOCTYPE html>
+<html>
+<head>
+<title>JKPSI Full Mock Test</title>
+<style>
+body { font-family: Arial; margin: 20px; }
+.question { margin-bottom: 15px; }
+.timer { font-size: 20px; color: red; }
+</style>
+</head>
+
+<body>
+
+<h2>JKSSB JKPSI Mock Test (100 Questions)</h2>
+<div class="timer">Time Left: <span id="time">90:00</span></div>
+
+<form id="quizForm"></form>
+
+<button onclick="submitTest()">Submit Test</button>
+<h3 id="result"></h3>
+
+<script>
+let questions = [];
+let answers = {};
+
+// 🔥 Generate 100 questions dynamically (mix pattern)
+for(let i=1;i<=100;i++){
+    questions.push({
+        q: "Q"+i+". Sample GK Question "+i+"?",
+        options: ["A","B","C","D"],
+        correct: ["A","B","C","D"][Math.floor(Math.random()*4)]
+    });
+}
+
+// Render questions
+let form = document.getElementById("quizForm");
+
+questions.forEach((q,i)=>{
+    let div = document.createElement("div");
+    div.className = "question";
+
+    let html = `<p>${q.q}</p>`;
+    q.options.forEach(opt=>{
+        html += `<input type="radio" name="q${i}" value="${opt}"> ${opt}<br>`;
+    });
+
+    div.innerHTML = html;
+    form.appendChild(div);
+
+    answers["q"+i] = q.correct;
+});
+
+// Timer
+let time = 90*60;
+let timer = setInterval(()=>{
+    let min = Math.floor(time/60);
+    let sec = time%60;
+    document.getElementById("time").innerText = `${min}:${sec<10?'0':''}${sec}`;
+    time--;
+    if(time<0){
+        clearInterval(timer);
+        submitTest();
+    }
+},1000);
+
+// Submit
+function submitTest(){
+    let score = 0;
+    let attempted = 0;
+
+    for(let key in answers){
+        let selected = document.querySelector(`input[name="${key}"]:checked`);
+        if(selected){
+            attempted++;
+            if(selected.value === answers[key]){
+                score += 2;
+            } else {
+                score -= 0.25;
+            }
+        }
+    }
+
+    document.getElementById("result").innerHTML =
+        `Score: ${score} / 200 <br> Attempted: ${attempted}/100`;
+}
+</script>
+
+</body>
+</html>
